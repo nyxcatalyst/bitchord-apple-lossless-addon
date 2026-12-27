@@ -54,9 +54,47 @@ cp .env.example .env
 docker compose up -d --build
 ```
 
-## Exposing Over HTTPS (Cloudflare Tunnel)
+## Permanent Hosting on Cloudflare Workers + R2 (Recommended)
 
-BitChord requires HTTPS for remote addons. To expose your local server safely using a quick Cloudflare Tunnel (same style as `trycloudflare.com`):
+Store your own verified Lossless FLAC/ALAC, Hi-Res, and Dolby Atmos files permanently in **Cloudflare R2** (10 GB free storage, zero egress fees) and stream them worldwide via a **Cloudflare Worker** (`src/worker.js`):
+
+```bash
+# 1. Authenticate Wrangler with your Cloudflare account
+npx wrangler login
+
+# 2. Create the permanent R2 bucket (matches wrangler.toml)
+npx wrangler r2 bucket create bitchord-music
+
+# 3. Set your addon secret (treat it like a password)
+npm run secret
+npx wrangler secret put ADDON_SECRET
+
+# Optional: enable official Apple Music API for exact ISRCs and audioVariants
+npx wrangler secret put APPLE_DEVELOPER_TOKEN
+
+# 4. Deploy the Worker
+npx wrangler deploy
+
+# 5. Preview and upload your verified Lossless / Hi-Res / Dolby Atmos library to R2
+LIBRARY_DIR=/path/to/your/flac-and-atmos npm run r2:dry-run
+LIBRARY_DIR=/path/to/your/flac-and-atmos npm run r2:sync
+```
+
+Then paste your permanent HTTPS manifest URL into **BitChord → Settings → Sources → Add an addon**:
+
+```text
+https://bitchord-apple-lossless.<your-subdomain>.workers.dev/<ADDON_SECRET>/manifest.json
+```
+
+### Automatic GitHub CI & Deploy
+
+- `.github/workflows/ci.yml` runs syntax checks and `npm test` on every push and PR, and opens a GitHub Issue (`ci-failure`) if `main` fails.
+- `.github/workflows/deploy-cloudflare.yml` automatically tests and deploys your Worker on pushes to `main` once you add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` to **GitHub → Settings → Secrets and variables → Actions** (and files a `deploy-failure` issue if deployment fails).
+- Note: GitHub Actions detects, reports, and blocks bad deployments automatically, but actual bug fixes still require committing code / reviewing a PR.
+
+## Self-Hosting Over HTTPS (Cloudflare Tunnel)
+
+If you prefer keeping your files on your own PC/NAS instead of R2, expose your local Node/Docker server with a Cloudflare Tunnel:
 
 ```bash
 cloudflared tunnel --url http://127.0.0.1:8787
@@ -70,7 +108,7 @@ https://<your-tunnel>.trycloudflare.com/<ADDON_SECRET>/manifest.json
 
 In BitChord: **Settings → Sources → Add an addon**, paste the manifest URL, and choose your preferred quality (`Dolby Atmos / Best Available`, `Hi-Res Lossless`, or `Lossless`).
 
-For a permanent URL, use a named Cloudflare Tunnel, Caddy, Traefik, or nginx and set `PUBLIC_URL=https://music.yourdomain.com` in `.env`.
+For a permanent tunnel URL, use a named Cloudflare Tunnel, Caddy, Traefik, or nginx and set `PUBLIC_URL=https://music.yourdomain.com` in `.env`.
 
 ## Run Tests
 

@@ -9,6 +9,8 @@
     "dev": "node --watch src/server.js",
     "test": "node --test test/*.test.js",
     "scan": "node src/cli-scan.js",
+    "r2:dry-run": "node src/r2-sync.js --dry-run",
+    "r2:sync": "node src/r2-sync.js",
     "secret": "node -e \"import('node:crypto').then(c => console.log(c.randomBytes(16).toString('hex')))\""
   },
   "engines": {

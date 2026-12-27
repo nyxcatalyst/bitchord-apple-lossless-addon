@@ -1,4 +1,14 @@
-import path from 'node:path';
+function getExt(filePath = '') {
+  const name = getBaseName(filePath);
+  const dot = name.lastIndexOf('.');
+  return dot > 0 ? name.slice(dot).toLowerCase() : '';
+}
+
+function getBaseName(filePath = '') {
+  const s = String(filePath);
+  const idx = Math.max(s.lastIndexOf('/'), s.lastIndexOf('\\'));
+  return idx >= 0 ? s.slice(idx + 1) : s;
+}
 
 /**
  * File extensions we inspect. Lossy stereo extensions (.mp3, .aac, .ogg, .opus, .wma)
@@ -75,8 +85,8 @@ const EAC3_EXTENSIONS = new Set(['.ec3', '.eac3']);
  * Never promotes lossy stereo (MP3, AAC, OGG, Opus, WMA) to lossless.
  */
 export function classifyAudio({ filePath, codec = '', codecProfile = '', container = '', sampleRate = 0, bitDepth = 0, channels = 0, losslessFlag = undefined, ffprobeStream = null }) {
-  const ext = path.extname(filePath).toLowerCase();
-  const baseName = path.basename(filePath);
+  const ext = getExt(filePath);
+  const baseName = getBaseName(filePath);
   const probeCodec = String(ffprobeStream?.codec_name || '').toLowerCase();
   const probeTag = String(ffprobeStream?.codec_tag_string || '').toLowerCase();
   const probeProfile = String(ffprobeStream?.profile || '').toLowerCase();
