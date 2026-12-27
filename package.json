@@ -1,0 +1,20 @@
+{
+  "name": "bitchord-apple-lossless-addon",
+  "version": "1.0.0",
+  "description": "Personal BitChord addon backed by the Apple Music / iTunes catalog and strictly verified local Lossless FLAC, Hi-Res, and Dolby Atmos audio files.",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test test/*.test.js",
+    "scan": "node src/cli-scan.js",
+    "secret": "node -e \"import('node:crypto').then(c => console.log(c.randomBytes(16).toString('hex')))\""
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "music-metadata": "^13.9.0"
+  }
+}
